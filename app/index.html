@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1b24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dnevnik">
+<title>Dnevnik rezanja</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f4;--card:#fff;--ink:#0f1b24;--mute:#5b6b77;--line:#d5dde2;--fld:#f7f9fa;--b2:#e3e9ed;--steel:#0f1b24;--hot:#ff6a1a;--blue:#2a9fd6;--ok:#1f9d6b;--bad:#d93a3a}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1218;--card:#15212b;--ink:#e8eef2;--mute:#93a3ae;--line:#253441;--fld:#0f1820;--b2:#22313d}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.bez-nav{padding-bottom:20px}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hide{display:none!important}
+header{background:var(--steel);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#ff6a1a 0,#ff6a1a55 30%,transparent 68%);pointer-events:none}
+header .in{max-width:760px;margin:0 auto;position:relative;z-index:1}
+header h1{font-size:28px;letter-spacing:.2px}
+header p{margin:4px 0 0;color:#b8c6cf;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.mt{margin-top:12px}
+label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--fld)}
+input:disabled{opacity:.7}
+textarea{min-height:90px;resize:vertical}
+.btn{min-height:46px;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--b2)}
+.btn.hot{background:var(--hot);color:#fff}
+.btn.ghost{background:transparent;border:1px dashed var(--line);width:100%}
+.btn.del{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn.w{width:100%}
+.btn:disabled{opacity:.6}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;font-weight:600;cursor:pointer;padding:0 8px}
+.seg button[aria-pressed=true]{background:var(--steel);color:#fff;border-color:var(--steel)}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}}
+.sect{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px;gap:8px}
+.sect h2{font-size:21px}
+.sect span{color:var(--mute);font-size:14px}
+.ns{border-left:4px solid var(--blue)}
+.ns .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.x{width:44px;height:44px;border:0;background:transparent;font-size:22px;color:var(--mute);cursor:pointer}
+.dur{font-size:13px;color:var(--mute);margin-top:6px}
+.dur b{color:var(--ink)}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tot div{background:var(--fld);border-radius:10px;padding:10px}
+.tot small{display:block;color:var(--mute);font-size:12px}
+.tot b{font-size:19px}
+.btn.sp{background:var(--b2);font-size:15px}
+.btn.sp.ok{background:transparent;color:var(--ok);border:1px solid var(--ok)}
+.val{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);font-size:15px;color:var(--ink);font-weight:600;cursor:pointer}
+.val input{width:24px;min-height:24px;margin:0;accent-color:var(--ok)}
+.val.da{border:1px solid var(--ok);color:var(--ok);background:#1f9d6b14}
+.zakl{margin-top:10px;font-size:14px;color:var(--mute);font-weight:600}
+.btn.start{background:var(--ok);color:#fff;font-size:17px;min-height:52px}
+.btn.stop{background:var(--bad);color:#fff;font-size:17px;min-height:52px}
+.vec{font-size:14px;color:#b45309;background:#ff6a1a1a;border:1px solid #ff6a1a66;border-radius:10px;padding:8px 10px;margin-top:8px}
+.vec:empty{display:none}
+.vec b{display:block;color:var(--hot);margin-bottom:2px}
+.vec small{display:block;color:var(--mute);margin-top:4px}
+@media (prefers-color-scheme:dark){.vec{color:#fdba74}}
+.preuz{border:2px solid var(--ok);background:#1f9d6b10}
+.preuz b{display:block;font-size:17px;margin-bottom:2px}
+.preuz div{color:var(--mute);font-size:14px}
+.predano{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--fld);color:var(--mute);font-weight:600;font-size:14px}
+.btn.pauzab{background:var(--blue);color:#fff;font-size:17px;min-height:52px}
+.pauza{margin-top:10px;padding:10px 12px;border-radius:10px;background:#2a9fd61a;border:1px solid var(--blue);color:var(--blue);font-weight:700}
+.tag.tok{background:var(--hot)}
+.stickysave{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:8px;padding-top:8px;z-index:5}
+.stickysave .btn{flex:1;box-shadow:0 6px 20px #0003}
+.day{font-weight:700;font-size:15px;color:var(--mute);margin:18px 2px 8px}
+.sh{display:block;width:100%;text-align:start;cursor:pointer;color:inherit;font:inherit}
+.sh .a{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sh .a b{font-size:17px}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--steel);color:#fff;white-space:nowrap}
+.tag.s2{background:var(--blue)}.tag.s3{background:#5a3fb0}
+.sh .m{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-top:6px}
+.sh .m strong{color:var(--ink)}
+.sh .n{font-size:14px;margin-top:6px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:40px 16px}
+.empty h3{font-size:21px;color:var(--ink);margin-bottom:6px}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi small{color:var(--mute);font-size:13px;display:block}
+.kpi b{font-size:26px}
+.kpi .hotb{color:var(--hot)}
+.bar{margin:10px 0}
+.bar .l{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.bar .t{height:12px;background:var(--fld);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar .t i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.bar.z .t i{background:var(--hot)}
+.grp{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 2px 8px}
+.grp h2{font-size:22px;display:flex;align-items:center;gap:8px}
+.grp h2 i{width:12px;height:12px;border-radius:50%;background:var(--mute);display:inline-block}
+.grp h2 i.on{background:var(--ok);box-shadow:0 0 0 4px #1f9d6b33}
+.grp span{color:var(--mute);font-size:13px;text-align:end}
+.live{border-left:4px solid var(--hot)}
+.live .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.live .big div{background:var(--fld);border-radius:10px;padding:8px}
+.live .big small{display:block;color:var(--mute);font-size:12px}
+.live .big b{font-size:18px}
+.live .zad{font-size:14px;color:var(--mute);margin-top:8px}
+.live .zad b{color:var(--ink)}
+.stari{color:var(--bad);font-size:13px;font-weight:600}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li small{color:var(--mute);display:block}
+.lnk{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;background:transparent;border:0;border-bottom:1px solid var(--line);text-align:start;font-weight:600;cursor:pointer;padding:0 2px}
+.lnk:last-child{border-bottom:0}
+.upd{background:var(--ok);color:#fff;padding:12px 16px;text-align:center;font-weight:600;cursor:pointer;border:0;width:100%}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--steel);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;max-width:160px;min-height:52px;padding:0 4px;border:0;background:transparent;color:#9fb0bb;font-weight:600;font-size:14px;border-radius:12px;cursor:pointer}
+nav button[aria-current=page]{color:#fff;background:#ffffff14}
+nav #n-new{background:var(--hot);color:#fff}
+.dlg{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.dlg>div{background:var(--card);border-radius:16px;padding:20px;max-width:360px;width:100%}
+.dlg h3{font-size:21px;margin-bottom:8px}
+.dlg p{margin:0 0 16px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.login{max-width:420px;margin:0 auto;padding:24px 16px}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="bez-nav">
+
+<header><div class="in">
+  <h1 id="title">Dnevnik rezanja</h1>
+  <p id="sub">Povezujem se…</p>
+</div></header>
+<button class="upd hide" id="upd" type="button">Nova verzija je spremna – dodirni za ažuriranje</button>
+
+<!-- PRIJAVA -->
+<section id="v-login" class="hide"><div class="login">
+  <div class="card">
+    <h2 style="font-size:22px;margin-bottom:12px">Prijava</h2>
+    <label for="lg-u">Korisničko ime</label>
+    <input id="lg-u" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="lg-p" class="mt">Lozinka</label>
+    <input id="lg-p" type="password" autocomplete="current-password">
+    <div class="err" id="lg-err"></div>
+    <button class="btn hot w mt" id="lg-go" type="button">Prijavi se</button>
+  </div>
+  <p style="color:var(--mute);font-size:14px;text-align:center">Pristup ti daje administrator.</p>
+</div></section>
+
+<!-- MOJI NESTINZI (operater) -->
+<section id="v-mn" class="hide"><main>
+  <button class="btn hot w" id="mn-start" type="button" style="min-height:56px;font-size:18px;margin-bottom:12px">+ Počni novu smjenu</button>
+  <input id="mn-q" type="search" inputmode="numeric" placeholder="Traži po broju nestinga" style="margin-bottom:8px">
+  <div id="mn-out"></div>
+</main></section>
+
+<!-- U TOKU -->
+<section id="v-uz" class="hide"><main>
+  <div id="uz-out"></div>
+</main></section>
+
+<!-- LISTA SMJENA -->
+<section id="v-list" class="hide"><main>
+  <input id="l-q" type="search" placeholder="Traži nesting, operatera, napomenu" style="margin-bottom:8px">
+  <label id="l-nv" class="hide" style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin:0 2px 8px"><input id="l-nvc" type="checkbox" style="width:22px;min-height:22px"> Samo smjene koje nisu validirane</label>
+  <div id="l-out"><div class="empty">Učitavam…</div></div>
+</main></section>
+
+<!-- OBRAZAC SMJENE -->
+<section id="v-form" class="hide"><main>
+  <p id="f-info" style="margin:0 2px 8px;color:var(--mute);font-size:13px"></p>
+  <div class="card">
+    <div class="row">
+      <div><label for="f-op">Operater</label><input id="f-op" list="ops" autocomplete="off"></div>
+      <div><label for="f-dat">Datum</label><input id="f-dat" type="date"></div>
+    </div>
+    <div class="mt"><label>Smjena</label>
+      <div class="seg" id="f-sm"><button type="button" data-v="1">1. (7–15)</button><button type="button" data-v="2">2. (15–23)</button><button type="button" data-v="3">3. (23–7)</button></div>
+    </div>
+    <div class="row mt">
+      <div><label for="f-po">Početak rada</label><input id="f-po" type="time"></div>
+      <div><label for="f-kr">Kraj rada</label><input id="f-kr" type="time"></div>
+    </div>
+    <div class="mt"><label for="f-ma">Mašina (zadano za sve nestinge)</label><select id="f-ma"></select></div>
+  </div>
+  <div class="sect"><h2>Nestinzi</h2><span id="f-cnt"></span></div>
+  <div id="f-preuz"></div>
+  <div id="f-rows"></div>
+  <button class="btn ghost" id="add-row" type="button">+ Dodaj nesting</button>
+  <button class="btn sp w hide" id="f-valall" type="button" style="margin-top:12px">Validiraj sve</button>
+  <div class="sect"><h2>Zastoji</h2><span id="f-zcnt"></span></div>
+  <div id="f-zas"></div>
+  <button class="btn ghost" id="add-z" type="button">+ Dodaj zastoj</button>
+  <div class="sect"><h2>Napomena</h2></div>
+  <div class="card"><textarea id="f-nap" placeholder="Npr. daljinski od krana ne radi kako treba…"></textarea>
+    <button class="btn sp mt w" id="f-nap-sp" type="button">Spremi napomenu</button></div>
+  <div class="sect"><h2>Ukupno sječenje</h2></div>
+  <div class="card"><div class="tot" id="f-tot"></div></div>
+  <p id="f-ro" class="hide" style="color:var(--mute);font-size:14px;text-align:center">Samo pregled – ovu smjenu mijenja njen operater, planer ili administrator.</p>
+  <div class="stickysave" id="f-btns">
+    <button class="btn" id="f-cancel" type="button">Nazad</button>
+    <button class="btn hot" id="f-save" type="button">Završi smjenu</button>
+  </div>
+  <div class="mt"><button class="btn del w hide" id="f-del" type="button">Obriši smjenu</button></div>
+</main></section>
+
+<!-- IZVJEŠTAJ -->
+<section id="v-rep" class="hide"><main>
+  <div class="seg" id="r-per">
+    <button type="button" data-v="d0">Danas</button><button type="button" data-v="d1">Jučer</button><button type="button" data-v="7">7 dana</button>
+  </div>
+  <div class="seg" id="r-per2" style="margin:6px 0 0">
+    <button type="button" data-v="m0">Ovaj mjesec</button><button type="button" data-v="m1">Prošli mjesec</button><button type="button" data-v="od">Odaberi…</button>
+  </div>
+  <div class="row mt hide" id="r-raspon">
+    <div><label for="r-od">Od</label><input id="r-od" type="date"></div>
+    <div><label for="r-do">Do</label><input id="r-do" type="date"></div>
+  </div>
+  <p id="r-period" style="margin:10px 2px 12px;font-weight:600"></p>
+  <div class="kpi" id="r-kpi"></div>
+  <div class="sect"><h2>Sječenje po mašini</h2></div><div class="card" id="r-mas"></div>
+  <div class="sect"><h2>Zastoji po razlogu</h2></div><div class="card" id="r-zas"></div>
+  <div class="sect"><h2>Po operateru</h2></div><div class="card" id="r-op"></div>
+  <div class="sect"><h2>Excel izvještaj</h2><span id="r-msg"></span></div>
+  <div class="card">
+    <p style="margin:0 0 10px;color:var(--mute);font-size:14px">Za odabrani period: zbir po danima, sve smjene, svi nestinzi i zastoji – svaki na svom listu. Pošalji ga mailom, Viberom ili spremi na mobitel.</p>
+    <button class="btn hot w" id="r-xls" type="button">Napravi Excel</button>
+  </div>
+  </main></section>
+
+<!-- VIŠE -->
+<section id="v-vise" class="hide"><main>
+  <div class="card"><div id="v-ja"></div></div>
+  <div class="card">
+    <button class="lnk" id="m-loz" type="button">Promijeni lozinku <span>›</span></button>
+    <button class="lnk adm" id="m-kor" type="button">Korisnici i uloge <span>›</span></button>
+    <button class="lnk adm" id="m-obr" type="button">Obrisane smjene <span>›</span></button>
+    <button class="lnk adm" id="m-pos" type="button">Mašine i razlozi zastoja <span>›</span></button>
+    <button class="lnk" id="m-upd" type="button">Provjeri ima li nova verzija <span>›</span></button>
+    <button class="lnk" id="m-out" type="button" style="color:var(--bad)">Odjava <span>›</span></button>
+  </div>
+  <p id="v-ver" style="color:var(--mute);font-size:13px;text-align:center"></p>
+</main></section>
+
+<!-- PROMJENA LOZINKE -->
+<section id="v-loz" class="hide"><main>
+  <div class="card">
+    <label for="pz-s">Trenutna lozinka</label><input id="pz-s" type="password" autocomplete="current-password">
+    <label for="pz-n" class="mt">Nova lozinka (najmanje 4 znaka)</label><input id="pz-n" type="password" autocomplete="new-password">
+    <label for="pz-n2" class="mt">Ponovi novu lozinku</label><input id="pz-n2" type="password" autocomplete="new-password">
+    <div class="err" id="pz-err"></div>
+    <button class="btn hot w" id="pz-go" type="button">Spremi lozinku</button>
+  </div>
+</main></section>
+
+<!-- KORISNICI -->
+<section id="v-kor" class="hide"><main>
+  <div class="card" id="k-list"></div>
+  <button class="btn w" id="k-share" type="button" style="margin-bottom:12px">Podijeli popis korisnika i početnih lozinki</button>
+  <div class="sect"><h2 id="k-naslov">Novi korisnik</h2></div>
+  <div class="card">
+    <div class="row">
+      <div><label for="k-ime">Ime i prezime</label><input id="k-ime"></div>
+      <div><label for="k-kor">Korisničko ime</label><input id="k-kor" autocapitalize="none" spellcheck="false"></div>
+    </div>
+    <div class="row mt">
+      <div><label for="k-ulo">Uloga</label><select id="k-ulo"><option value="operater">Operater – upisuje smjene</option><option value="planer">Planer rezanja – pregled i Excel izvještaji</option><option value="pregled">Pregled – samo gleda i izvještaji</option><option value="admin">Administrator</option></select></div>
+      <div><label for="k-loz">Početna lozinka</label><input id="k-loz"></div>
+    </div>
+    <div class="mt"><label for="k-mas">Mašina operatera</label><select id="k-mas"></select></div>
+    <label class="mt" style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input id="k-akt" type="checkbox" style="width:22px;min-height:22px" checked> Aktivan</label>
+    <div class="err" id="k-err"></div>
+    <div class="row"><button class="btn" id="k-novi" type="button">Očisti</button><button class="btn hot" id="k-spremi" type="button">Spremi korisnika</button></div>
+  </div>
+</main></section>
+
+<!-- OBRISANE -->
+<section id="v-obr" class="hide"><main><div id="obr-out"></div></main></section>
+
+<!-- POSTAVKE -->
+<section id="v-pos" class="hide"><main>
+  <div class="card">
+    <label for="p-mas">Mašine (jedna po redu)</label><textarea id="p-mas" rows="4"></textarea>
+    <label class="mt">Vrsta mašine (za ekran „U toku“)</label><div id="p-grp"></div>
+    <label for="p-raz" class="mt">Razlozi zastoja (jedan po redu)</label><textarea id="p-raz" rows="8"></textarea>
+    <button class="btn hot w mt" id="p-go" type="button">Spremi</button>
+  </div>
+</main></section>
+
+<nav id="nav" class="hide">
+  <button id="n-moja" type="button" class="hide">Moja smjena</button>
+  <button id="n-mn" type="button" class="hide">Moji nestinzi</button>
+  <button id="n-uz" type="button">U toku</button>
+  <button id="n-list" type="button">Smjene</button>
+  <button id="n-new" type="button">+ Nova</button>
+  <button id="n-rep" type="button">Izvještaj</button>
+  <button id="n-vise" type="button">Više</button>
+</nav>
+<div id="dlg" class="dlg hide"><div><h3 id="dlg-t"></h3><p id="dlg-p"></p><div class="row"><button class="btn" id="dlg-no" type="button">Ne</button><button class="btn hot" id="dlg-yes" type="button">Da</button></div></div></div>
+<div id="toast"></div>
+<datalist id="ops"></datalist>
+<datalist id="zrs"></datalist>
+
+<script src="config.js"></script>
+<script src="xlsx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
