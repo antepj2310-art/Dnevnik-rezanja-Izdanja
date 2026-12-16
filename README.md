@@ -1,6 +1,6 @@
 # Dnevnik rezanja – instalacija
 
-**[⬇ Preuzmi aplikaciju (dnevnik-rezanja-13.apk)](https://github.com/antepj2310-art/Dnevnik-rezanja-Izdanja/raw/main/dnevnik-rezanja-13.apk)**
+**[⬇ Preuzmi aplikaciju (dnevnik-rezanja-14.apk)](https://github.com/antepj2310-art/Dnevnik-rezanja-Izdanja/raw/main/dnevnik-rezanja-14.apk)**
 
 1. Dodirni link iznad na Android mobitelu i preuzmi datoteku.
 2. Otvori preuzetu datoteku → ako Android pita, dopusti „Instaliraj nepoznate aplikacije“ za preglednik → **Instaliraj**.
